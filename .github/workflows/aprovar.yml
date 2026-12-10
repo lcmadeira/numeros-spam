@@ -1,0 +1,30 @@
+name: Aprovar reporte
+
+on:
+  issues:
+    types: [labeled]
+
+permissions:
+  contents: write
+  issues: write
+  actions: write
+
+jobs:
+  aprovar:
+    if: >-
+      github.event.label.name == 'aprovado' &&
+      github.event.sender.login == github.repository_owner
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements.txt
+      - run: bash scripts/aplicar-issue.sh adicionar
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ETIQUETA: aprovado
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ISSUE_DATE: ${{ github.event.issue.created_at }}
+          ISSUE_BODY: ${{ github.event.issue.body }}

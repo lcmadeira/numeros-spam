@@ -1,0 +1,40 @@
+name: Reportar um número
+description: Spam, burla, chamada silenciosa ou outra chamada indesejada.
+title: "Reporte de número"
+labels: ["reporte"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Esta issue é pública.** Não escrevas nomes, moradas nem outros dados pessoais.
+        O número só entra no site depois de revisto.
+  - type: input
+    id: numero
+    attributes:
+      label: Número de telefone
+      description: Números estrangeiros com indicativo (por exemplo +44 …).
+      placeholder: "+351 912 345 678"
+    validations:
+      required: true
+  - type: dropdown
+    id: tipo
+    attributes:
+      label: Tipo de chamada
+      options:
+        - Spam / telemarketing
+        - Burla / phishing
+        - Chamada silenciosa ou toque curto
+        - Chamada automática (robô)
+        - Outro
+    validations:
+      required: true
+  - type: input
+    id: data
+    attributes:
+      label: Data da chamada
+      description: DD-MM-AAAA. Se ficar vazio conta a data de hoje.
+  - type: textarea
+    id: notas
+    attributes:
+      label: Notas
+      description: Opcional. Ajuda na revisão; não é mostrado no site.

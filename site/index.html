@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Números de spam e burla</title>
+  <meta name="description" content="Lista aberta de números reportados por chamadas de spam, burla ou indesejadas.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <h1>Números de spam e burla</h1>
+    <p class="sub">Lista aberta de números que alguém reportou. Procura antes de devolver a chamada.</p>
+
+    <form id="pesquisa" autocomplete="off">
+      <label for="numero">Número de telefone</label>
+      <div class="linha">
+        <input id="numero" type="tel" inputmode="tel" placeholder="912 345 678 ou +44 …" required>
+        <button>Procurar</button>
+      </div>
+    </form>
+    <div id="resultado" role="status"></div>
+
+    <p class="acoes">
+      <a class="botao" id="reportar" href="#">Reportar um número</a>
+      <a class="botao secundario" href="data/spam.vcf" download>Descarregar para bloquear (vCard)</a>
+    </p>
+    <p class="nota">
+      O vCard cria um único contacto «SPAM (lista)» com todos os números. Importa-o no telemóvel
+      e bloqueia esse contacto. Quando a lista crescer, apaga-o e importa a versão nova.
+      Dados abertos: <a href="data/spam.csv" download>CSV</a> · <a href="data/numeros.json">JSON</a>.
+    </p>
+
+    <section>
+      <h2>Últimos reportados</h2>
+      <div class="tabela">
+        <table>
+          <thead><tr><th>Número</th><th>País</th><th>Reportado como</th><th>Último</th></tr></thead>
+          <tbody id="ultimos"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>Estatísticas</h2>
+      <p id="totais"></p>
+      <h3>Por tipo</h3>
+      <div id="por-tipo" class="barras"></div>
+      <h3>Por país do número</h3>
+      <div id="por-pais" class="barras"></div>
+      <h3>Por mês</h3>
+      <div id="por-mes" class="barras"></div>
+    </section>
+
+    <footer>
+      <p>
+        Um número nesta lista significa apenas que alguém o reportou. Os burlões falsificam muitas
+        vezes números de pessoas que nada têm a ver com as chamadas.
+      </p>
+      <p><a id="remover" href="#">Pedir a remoção de um número</a> · <a href="privacidade.html">Privacidade</a></p>
+    </footer>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+name: Pedir a remoção de um número
+description: O número é teu ou está na lista por engano.
+title: "Pedido de remoção"
+labels: ["remocao"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Esta issue é pública.** Não escrevas nomes, moradas nem documentos.
+  - type: input
+    id: numero
+    attributes:
+      label: Número de telefone
+      placeholder: "+351 912 345 678"
+    validations:
+      required: true
+  - type: textarea
+    id: motivo
+    attributes:
+      label: Motivo
+      description: Por exemplo "o número é meu e foi falsificado por terceiros".
+    validations:
+      required: true
