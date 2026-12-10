@@ -50,27 +50,61 @@ function ligacaoIssue(formulario, numero) {
   return url.href;
 }
 
-function mostrarResultado(numeros, texto) {
+// Decide o que mostrar: número exato, correspondências parciais ou nada.
+function procurar(numeros, texto) {
+  let q = texto.replace(/[^\d+]/g, "");
+  if (q.startsWith("00")) q = "+" + q.slice(2);
+  const digitos = q.replace(/\D/g, "").length;
+  if (digitos < 3) return { tipo: "curto" };
+
   const e164 = normalizar(texto);
-  const alvo = document.getElementById("resultado");
   const achado = numeros.find((n) => n.e164 === e164);
+  if (achado) return { tipo: "exato", achado };
+
+  const parciais = numeros.filter((n) => n.e164.includes(q));
+  if (parciais.length) return { tipo: "parcial", parciais, q };
+
+  // Só se oferece reportar quando o que foi escrito tem tamanho de número completo.
+  const minimo = q.startsWith("+351") ? 12 : q.startsWith("+") ? 10 : 9;
+  return digitos >= minimo ? { tipo: "ausente", e164 } : { tipo: "incompleto", q };
+}
+
+function mostrarResultado(numeros, texto) {
+  const alvo = document.getElementById("resultado");
+  const r = procurar(numeros, texto);
   alvo.replaceChildren();
-  alvo.className = achado ? "caixa alerta" : "caixa";
-  if (achado) {
+  alvo.className = r.tipo === "exato" || r.tipo === "parcial" ? "caixa alerta" : "caixa";
+
+  if (r.tipo === "curto") {
+    alvo.append(elemento("p", "Escreve pelo menos 3 algarismos."));
+  } else if (r.tipo === "exato") {
+    const n = r.achado;
     alvo.append(
-      elemento("strong", `${achado.e164} foi reportado ${vezes(achado.total)}`),
-      elemento("p", `Como: ${descreverTipos(achado.tipos)}.`),
-      elemento("p", `${nomePais(achado.pais)} · primeiro reporte ${dataPt(achado.primeiro)}, último ${dataPt(achado.ultimo)}.`),
+      elemento("strong", `${n.e164} foi reportado ${vezes(n.total)}`),
+      elemento("p", `Como: ${descreverTipos(n.tipos)}.`),
+      elemento("p", `${nomePais(n.pais)} · primeiro reporte ${dataPt(n.primeiro)}, último ${dataPt(n.ultimo)}.`),
+    );
+  } else if (r.tipo === "parcial") {
+    const total = r.parciais.length;
+    alvo.append(elemento("strong", total === 1 ? `1 número contém ${r.q}` : `${total} números contêm ${r.q}`));
+    for (const n of r.parciais.slice(0, 20)) {
+      alvo.append(elemento("p", `${n.e164} · ${nomePais(n.pais)} · ${descreverTipos(n.tipos)}`));
+    }
+    if (total > 20) alvo.append(elemento("p", "Escreve mais algarismos para veres os restantes.", "nota"));
+  } else if (r.tipo === "incompleto") {
+    alvo.append(
+      elemento("strong", `Nenhum número na lista contém ${r.q}`),
+      elemento("p", "Escreve o número completo para o poderes reportar."),
     );
   } else {
     const p = elemento("p");
     const a = elemento("a", "Reportar este número");
-    a.href = ligacaoIssue("reportar.yml", e164);
+    a.href = ligacaoIssue("reportar.yml", r.e164);
     a.target = "_blank";
     a.rel = "noopener";
     p.append(a);
     alvo.append(
-      elemento("strong", `${e164} não está na lista`),
+      elemento("strong", `${r.e164} não está na lista`),
       elemento("p", "Isso não garante que seja seguro."),
       p,
     );
