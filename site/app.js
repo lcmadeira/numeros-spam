@@ -1,4 +1,5 @@
 const REPO = "lcmadeira/numeros-spam";
+const VISIVEIS = 5; // linhas à vista com a lista recolhida (igual no style.css)
 const TIPOS = {
   spam: "spam / telemarketing",
   burla: "burla / phishing",
@@ -161,7 +162,8 @@ function celula(rotulo, conteudo, classe) {
 
 function mostrarUltimos(numeros) {
   const corpo = document.getElementById("ultimos");
-  const recentes = [...numeros].sort((a, b) => b.ultimo.localeCompare(a.ultimo)).slice(0, 20);
+  const recentes = [...numeros].sort((a, b) => b.ultimo.localeCompare(a.ultimo));
+  prepararExpandir(recentes.length);
   if (!recentes.length) {
     const vazia = elemento("td", "Ainda não há números na lista.");
     vazia.colSpan = 4;
@@ -179,6 +181,25 @@ function mostrarUltimos(numeros) {
     );
     corpo.append(linha);
   }
+}
+
+function prepararExpandir(total) {
+  if (total <= VISIVEIS) return;
+  const tabela = document.getElementById("lista");
+  const botao = document.getElementById("expandir");
+  const atualizar = () => {
+    const recolhida = tabela.classList.contains("recolhida");
+    botao.textContent = recolhida ? `Mostrar todos (${total}) ▾` : "Mostrar menos ▴";
+    botao.setAttribute("aria-expanded", String(!recolhida));
+  };
+  botao.addEventListener("click", () => {
+    tabela.classList.toggle("recolhida");
+    atualizar();
+    // Ao recolher, não deixar a pessoa perdida a meio da página.
+    if (tabela.classList.contains("recolhida")) tabela.closest("section").scrollIntoView({ block: "nearest" });
+  });
+  botao.hidden = false;
+  atualizar();
 }
 
 function resumo(chave, valor, singular, plural) {

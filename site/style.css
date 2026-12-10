@@ -229,6 +229,10 @@ td { padding: .65rem .5rem; border-top: 1px solid var(--linha); vertical-align: 
 th:first-child, td:first-child { padding-left: 0; }
 th:last-child, td:last-child { padding-right: 0; text-align: right; white-space: nowrap; }
 
+.recolhida tbody tr:nth-child(n+6) { display: none; }
+.expandir { width: 100%; margin-top: .75rem; }
+.expandir[hidden] { display: none; }
+
 /* Barras */
 .barra {
   display: grid;

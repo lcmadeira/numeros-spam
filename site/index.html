@@ -7,7 +7,7 @@
   <meta name="darkreader-lock">
   <title>Números de spam e burla</title>
   <meta name="description" content="Lista aberta de números reportados por chamadas de spam, burla ou indesejadas.">
-  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="stylesheet" href="style.css?v=3">
   <script src="tema.js?v=2"></script>
 </head>
 <body>
@@ -75,10 +75,11 @@
 
     <section class="cartao">
       <h2>Últimos reportados</h2>
-      <table>
+      <table id="lista" class="recolhida">
         <thead><tr><th>Número</th><th>País</th><th>Reportado como</th><th>Último</th></tr></thead>
         <tbody id="ultimos"></tbody>
       </table>
+      <button id="expandir" class="botao secundario expandir" type="button" aria-controls="lista" aria-expanded="false" hidden></button>
     </section>
 
     <section class="cartao">
@@ -99,6 +100,6 @@
       <p><a id="remover" href="#" target="_blank" rel="noopener">Pedir a remoção de um número</a> · <a href="privacidade.html" target="_blank" rel="noopener">Privacidade</a></p>
     </footer>
   </main>
-  <script src="app.js?v=2"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>
