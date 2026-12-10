@@ -21,6 +21,20 @@ function nomePais(codigo) {
   return new Intl.DisplayNames(["pt-PT"], { type: "region" }).of(codigo);
 }
 
+// Emoji da bandeira a partir do código do país ("PT" -> 🇵🇹).
+function bandeira(codigo) {
+  if (!/^[A-Z]{2}$/.test(codigo)) return "🌐";
+  return String.fromCodePoint(...[...codigo].map((c) => 0x1f1a5 + c.charCodeAt(0)));
+}
+
+function pais(codigo) {
+  return `${bandeira(codigo)} ${nomePais(codigo)}`;
+}
+
+function legivel(n) {
+  return n.formatado || n.e164;
+}
+
 function dataPt(iso) {
   return iso.split("-").reverse().join("-");
 }
@@ -29,18 +43,20 @@ function vezes(n) {
   return n === 1 ? "1 vez" : `${n} vezes`;
 }
 
-function descreverTipos(tipos) {
-  return Object.entries(tipos)
-    .sort((a, b) => b[1] - a[1])
-    .map(([t, n]) => `${TIPOS[t] || t} (${n})`)
-    .join(", ");
-}
-
 function elemento(etiqueta, texto, classe) {
   const e = document.createElement(etiqueta);
   if (texto !== undefined) e.textContent = texto;
   if (classe) e.className = classe;
   return e;
+}
+
+function etiquetas(tipos) {
+  const grupo = elemento("span", undefined, "etiquetas");
+  for (const [t, n] of Object.entries(tipos).sort((a, b) => b[1] - a[1])) {
+    const texto = n > 1 ? `${TIPOS[t] || t} · ${n}` : TIPOS[t] || t;
+    grupo.append(elemento("span", texto, `etiqueta t-${t}`));
+  }
+  return grupo;
 }
 
 function ligacaoIssue(formulario, numero) {
@@ -79,16 +95,23 @@ function mostrarResultado(numeros, texto) {
     alvo.append(elemento("p", "Escreve pelo menos 3 algarismos."));
   } else if (r.tipo === "exato") {
     const n = r.achado;
+    const tipos = elemento("p");
+    tipos.append(etiquetas(n.tipos));
     alvo.append(
-      elemento("strong", `${n.e164} foi reportado ${vezes(n.total)}`),
-      elemento("p", `Como: ${descreverTipos(n.tipos)}.`),
-      elemento("p", `${nomePais(n.pais)} · primeiro reporte ${dataPt(n.primeiro)}, último ${dataPt(n.ultimo)}.`),
+      elemento("strong", `⚠️ ${legivel(n)} foi reportado ${vezes(n.total)}`),
+      tipos,
+      elemento("p", `${pais(n.pais)} · primeiro reporte ${dataPt(n.primeiro)}, último ${dataPt(n.ultimo)}.`),
     );
   } else if (r.tipo === "parcial") {
     const total = r.parciais.length;
     alvo.append(elemento("strong", total === 1 ? `1 número contém ${r.q}` : `${total} números contêm ${r.q}`));
     for (const n of r.parciais.slice(0, 20)) {
-      alvo.append(elemento("p", `${n.e164} · ${nomePais(n.pais)} · ${descreverTipos(n.tipos)}`));
+      const linha = elemento("div", undefined, "achado");
+      linha.append(
+        elemento("span", `${bandeira(n.pais)} ${legivel(n)}`, "numero"),
+        etiquetas(n.tipos),
+      );
+      alvo.append(linha);
     }
     if (total > 20) alvo.append(elemento("p", "Escreve mais algarismos para veres os restantes.", "nota"));
   } else if (r.tipo === "incompleto") {
@@ -118,8 +141,8 @@ function barras(id, entradas) {
     return;
   }
   const maximo = Math.max(...entradas.map(([, n]) => n));
-  for (const [nome, n] of entradas) {
-    const linha = elemento("div", undefined, "barra");
+  for (const [nome, n, classe] of entradas) {
+    const linha = elemento("div", undefined, classe ? `barra ${classe}` : "barra");
     const fundo = elemento("span", undefined, "fundo");
     const cheio = elemento("span", undefined, "cheio");
     cheio.style.width = `${(n / maximo) * 100}%`;
@@ -129,34 +152,47 @@ function barras(id, entradas) {
   }
 }
 
+function celula(rotulo, conteudo, classe) {
+  const td = elemento("td", undefined, classe);
+  td.dataset.rotulo = rotulo;
+  td.append(conteudo);
+  return td;
+}
+
 function mostrarUltimos(numeros) {
   const corpo = document.getElementById("ultimos");
   const recentes = [...numeros].sort((a, b) => b.ultimo.localeCompare(a.ultimo)).slice(0, 20);
   if (!recentes.length) {
-    const celula = elemento("td", "Ainda não há números na lista.");
-    celula.colSpan = 4;
+    const vazia = elemento("td", "Ainda não há números na lista.");
+    vazia.colSpan = 4;
     const linha = elemento("tr");
-    linha.append(celula);
+    linha.append(vazia);
     corpo.append(linha);
   }
   for (const n of recentes) {
     const linha = elemento("tr");
     linha.append(
-      elemento("td", n.e164),
-      elemento("td", nomePais(n.pais)),
-      elemento("td", descreverTipos(n.tipos)),
-      elemento("td", dataPt(n.ultimo)),
+      celula("Número", legivel(n), "numero"),
+      celula("País", pais(n.pais)),
+      celula("Reportado como", etiquetas(n.tipos)),
+      celula("Último", dataPt(n.ultimo)),
     );
     corpo.append(linha);
   }
 }
 
+function resumo(chave, valor, singular, plural) {
+  document.getElementById(`total-${chave}`).textContent = valor;
+  document.getElementById(`rotulo-${chave}`).textContent = valor === 1 ? singular : plural;
+}
+
 function mostrarEstatisticas(s) {
   const ordenar = (o) => Object.entries(o).sort((a, b) => b[1] - a[1]);
-  document.getElementById("totais").textContent =
-    `Números na lista: ${s.numeros} · Reportes: ${s.reportes}`;
-  barras("por-tipo", ordenar(s.tipos).map(([t, n]) => [TIPOS[t] || t, n]));
-  barras("por-pais", ordenar(s.paises).slice(0, 10).map(([p, n]) => [nomePais(p), n]));
+  resumo("numeros", s.numeros, "número na lista", "números na lista");
+  resumo("reportes", s.reportes, "reporte", "reportes");
+  resumo("paises", Object.keys(s.paises).length, "país", "países");
+  barras("por-tipo", ordenar(s.tipos).map(([t, n]) => [TIPOS[t] || t, n, `t-${t}`]));
+  barras("por-pais", ordenar(s.paises).slice(0, 10).map(([p, n]) => [pais(p), n]));
   barras("por-mes", Object.entries(s.meses).slice(-12).map(([m, n]) => [m.split("-").reverse().join("-"), n]));
 }
 

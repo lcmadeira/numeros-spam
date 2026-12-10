@@ -3,47 +3,86 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- O site tem tema escuro próprio: o Dark Reader não deve alterar as cores. -->
+  <meta name="darkreader-lock">
   <title>Números de spam e burla</title>
   <meta name="description" content="Lista aberta de números reportados por chamadas de spam, burla ou indesejadas.">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2">
+  <script src="tema.js?v=2"></script>
 </head>
 <body>
-  <main>
-    <h1>Números de spam e burla</h1>
-    <p class="sub">Lista aberta de números que alguém reportou. Procura antes de devolver a chamada.</p>
-
-    <form id="pesquisa" autocomplete="off">
-      <label for="numero">Número de telefone</label>
-      <div class="linha">
-        <input id="numero" type="tel" inputmode="tel" placeholder="912 345 678 ou +44 …" required>
-        <button>Procurar</button>
+  <header class="topo">
+    <div class="largura">
+      <svg class="logo" viewBox="0 0 48 48" aria-hidden="true">
+        <path d="M24 3 6 10v13c0 11 7.700 18.600 18 22 10.300-3.400 18-11 18-22V10z" fill="currentColor"/>
+        <path class="logo-fone" d="M17.500 15h4l2 5.500-2.700 2a15 15 0 0 0 6.700 6.700l2-2.700 5.500 2v4a2.500 2.500 0 0 1-2.700 2.500C23 34.200 13.800 25 13 17.700A2.500 2.500 0 0 1 15.500 15z"/>
+      </svg>
+      <div class="titulo">
+        <h1>Números de spam e burla</h1>
+        <p>Recebeste uma chamada estranha? Procura antes de a devolveres.</p>
       </div>
-    </form>
-    <div id="resultado" role="status"></div>
+      <button id="tema" class="botao-tema" type="button">
+        <svg class="sol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.500"/><path d="M12 2v2.500M12 19.500V22M2 12h2.500M19.500 12H22M4.900 4.900l1.800 1.800M17.300 17.300l1.800 1.800M19.100 4.900l-1.800 1.800M6.700 17.300l-1.800 1.800"/></svg>
+        <svg class="lua" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/></svg>
+      </button>
+    </div>
+  </header>
 
-    <p class="acoes">
-      <a class="botao" id="reportar" href="#" target="_blank" rel="noopener">Reportar um número</a>
-      <a class="botao secundario" href="data/spam.vcf" download>Descarregar para bloquear (vCard)</a>
-    </p>
-    <p class="nota">
-      O vCard cria um único contacto «SPAM (lista)» com todos os números. Importa-o no telemóvel
-      e bloqueia esse contacto. Quando a lista crescer, apaga-o e importa a versão nova.
-      Dados abertos: <a href="data/spam.csv" download>CSV</a> · <a href="data/numeros.json" target="_blank" rel="noopener">JSON</a>.
-    </p>
+  <main class="largura">
+    <dl class="resumo">
+      <div><dt id="rotulo-numeros">números na lista</dt><dd id="total-numeros">–</dd></div>
+      <div><dt id="rotulo-reportes">reportes</dt><dd id="total-reportes">–</dd></div>
+      <div><dt id="rotulo-paises">países</dt><dd id="total-paises">–</dd></div>
+    </dl>
 
-    <section>
+    <div class="cartao">
+      <form id="pesquisa" autocomplete="off">
+        <label for="numero">Verificar um número</label>
+        <div class="linha">
+          <div class="campo">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.800-3.800"/></svg>
+            <input id="numero" type="tel" inputmode="tel" placeholder="912 345 678 ou +44 …" required>
+          </div>
+          <button class="botao">Procurar</button>
+        </div>
+      </form>
+      <div id="resultado" role="status"></div>
+    </div>
+
+    <div class="acoes">
+      <a class="botao" id="reportar" href="#" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20zM12 10v4.500M12 17.500v.1"/></svg>
+        Reportar um número
+      </a>
+      <a class="botao secundario" href="data/spam.vcf" download>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m5.700 5.700 12.600 12.600"/></svg>
+        Descarregar para bloquear
+      </a>
+    </div>
+
+    <details class="cartao ajuda">
+      <summary>Como bloquear todos estes números no telemóvel</summary>
+      <ol>
+        <li>No telemóvel, toca em «Descarregar para bloquear» e abre o ficheiro.</li>
+        <li>Guarda o contacto «SPAM (lista)», que reúne todos os números.</li>
+        <li>Nos contactos, bloqueia esse contacto.</li>
+        <li>Quando a lista crescer, apaga-o e repete.</li>
+      </ol>
+      <p class="nota">
+        Dados abertos: <a href="data/spam.csv" download>CSV</a> · <a href="data/numeros.json" target="_blank" rel="noopener">JSON</a>.
+      </p>
+    </details>
+
+    <section class="cartao">
       <h2>Últimos reportados</h2>
-      <div class="tabela">
-        <table>
-          <thead><tr><th>Número</th><th>País</th><th>Reportado como</th><th>Último</th></tr></thead>
-          <tbody id="ultimos"></tbody>
-        </table>
-      </div>
+      <table>
+        <thead><tr><th>Número</th><th>País</th><th>Reportado como</th><th>Último</th></tr></thead>
+        <tbody id="ultimos"></tbody>
+      </table>
     </section>
 
-    <section>
+    <section class="cartao">
       <h2>Estatísticas</h2>
-      <p id="totais"></p>
       <h3>Por tipo</h3>
       <div id="por-tipo" class="barras"></div>
       <h3>Por país do número</h3>
@@ -60,6 +99,6 @@
       <p><a id="remover" href="#" target="_blank" rel="noopener">Pedir a remoção de um número</a> · <a href="privacidade.html" target="_blank" rel="noopener">Privacidade</a></p>
     </footer>
   </main>
-  <script src="app.js"></script>
+  <script src="app.js?v=2"></script>
 </body>
 </html>

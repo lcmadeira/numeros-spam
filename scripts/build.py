@@ -3,14 +3,29 @@
 import csv
 import io
 
+import phonenumbers
+
 import numeros as lista
 
 DESTINO = lista.RAIZ / "site" / "data"
 CAMPOS_PUBLICOS = ("e164", "pais", "tipos", "total", "primeiro", "ultimo")
 
 
+def formatar(e164):
+    """+351220046141 -> +351 220 046 141, para se ler melhor no site."""
+    if e164.startswith("+351") and len(e164) == 13:
+        # Em Portugal lê-se de três em três.
+        return f"+351 {e164[4:7]} {e164[7:10]} {e164[10:]}"
+    return phonenumbers.format_number(
+        phonenumbers.parse(e164), phonenumbers.PhoneNumberFormat.INTERNATIONAL
+    )
+
+
 def publicos(numeros):
-    return [{c: n[c] for c in CAMPOS_PUBLICOS} for n in numeros]
+    return [
+        {**{c: n[c] for c in CAMPOS_PUBLICOS}, "formatado": formatar(n["e164"])}
+        for n in numeros
+    ]
 
 
 def estatisticas(numeros):

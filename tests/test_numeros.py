@@ -98,7 +98,13 @@ class Publicacao(unittest.TestCase):
 
     def test_publicos_sem_dados_internos(self):
         for n in build.publicos(self.numeros):
-            self.assertEqual(set(n), set(build.CAMPOS_PUBLICOS))
+            self.assertEqual(set(n), {*build.CAMPOS_PUBLICOS, "formatado"})
+
+    def test_numero_formatado(self):
+        self.assertEqual(build.formatar("+351220046141"), "+351 220 046 141")
+        self.assertEqual(build.formatar("+393315402646"), "+39 331 540 2646")
+        formatados = [n["formatado"] for n in build.publicos(self.numeros)]
+        self.assertIn("+351 912 345 678", formatados)
 
     def test_estatisticas(self):
         s = build.estatisticas(self.numeros)

@@ -3,13 +3,33 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- O site tem tema escuro próprio: o Dark Reader não deve alterar as cores. -->
+  <meta name="darkreader-lock">
   <title>Privacidade · Números de spam e burla</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2">
+  <script src="tema.js?v=2"></script>
 </head>
 <body>
-  <main>
-    <p><a href="./">← Voltar à lista</a></p>
-    <h1>Privacidade</h1>
+  <header class="topo">
+    <div class="largura">
+      <svg class="logo" viewBox="0 0 48 48" aria-hidden="true">
+        <path d="M24 3 6 10v13c0 11 7.700 18.600 18 22 10.300-3.400 18-11 18-22V10z" fill="currentColor"/>
+        <path class="logo-fone" d="M17.500 15h4l2 5.500-2.700 2a15 15 0 0 0 6.700 6.700l2-2.700 5.500 2v4a2.500 2.500 0 0 1-2.700 2.500C23 34.200 13.800 25 13 17.700A2.500 2.500 0 0 1 15.500 15z"/>
+      </svg>
+      <div class="titulo">
+        <h1>Privacidade</h1>
+        <p>Números de spam e burla</p>
+      </div>
+      <button id="tema" class="botao-tema" type="button">
+        <svg class="sol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.500"/><path d="M12 2v2.500M12 19.500V22M2 12h2.500M19.500 12H22M4.900 4.900l1.800 1.800M17.300 17.300l1.800 1.800M19.100 4.900l-1.800 1.800M6.700 17.300l-1.800 1.800"/></svg>
+        <svg class="lua" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="largura">
+    <article class="cartao texto">
+    <a class="voltar" href="./">← Voltar à lista</a>
 
     <h2>Para que serve</h2>
     <p>
@@ -32,7 +52,7 @@
     </p>
 
     <h2>Revisão</h2>
-    <p>Nenhum número entra no site sem ser aprovado manualmente.</p>
+    <p>Os reportes de outras pessoas só entram no site depois de aprovados manualmente pelo responsável da lista.</p>
 
     <h2>Um número na lista não é uma acusação</h2>
     <p>
@@ -49,10 +69,16 @@
     </p>
 
     <h2>Cookies</h2>
-    <p>O site não usa cookies nem ferramentas de análise. O alojamento é do GitHub Pages.</p>
+    <p>
+      O site não usa cookies nem ferramentas de análise. Se escolheres o tema claro ou escuro, a
+      preferência fica guardada só no teu browser (<em>localStorage</em>) e não é enviada para lado nenhum.
+      O alojamento é do GitHub Pages.
+    </p>
 
     <h2>Burlas</h2>
     <p>Se foste vítima de uma burla, apresenta queixa à PSP, à GNR ou à Polícia Judiciária e avisa o teu banco.</p>
+    </article>
+    <footer></footer>
   </main>
 </body>
 </html>
