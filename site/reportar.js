@@ -1,5 +1,5 @@
 // Formulário anónimo: envia para o Worker da Cloudflare, que cria o pedido para revisão.
-const API = ""; // endereço do Worker
+const API = "https://numeros-spam-api.luiscarlosmadeira.workers.dev/"; // endereço do Worker
 const SITEKEY = ""; // chave pública do Turnstile
 
 const formulario = document.getElementById("formulario");
