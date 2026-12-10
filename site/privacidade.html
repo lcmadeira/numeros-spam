@@ -7,7 +7,7 @@
   <meta name="darkreader-lock">
   <title>Privacidade · Números de spam e burla</title>
   <link rel="icon" href="icone.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="stylesheet" href="style.css?v=4">
   <script src="tema.js?v=2"></script>
 </head>
 <body>
@@ -46,10 +46,17 @@
 
     <h2>O que fica visível no GitHub</h2>
     <p>
-      Os reportes e os pedidos de remoção são feitos em <em>issues</em> públicas do GitHub: o
-      número, as notas e o nome de utilizador de quem submete ficam visíveis lá, mesmo antes da
-      revisão. Não escrevas dados pessoais nas notas. O histórico do repositório guarda versões
-      anteriores da lista.
+      Todos os reportes e pedidos de remoção ficam registados em <em>issues</em> públicas do GitHub,
+      onde o número é visível mesmo antes da revisão. No formulário do site não é pedido nem guardado
+      nada que te identifique. Se usares o GitHub, o teu nome de utilizador e as notas também ficam
+      visíveis. O histórico do repositório guarda versões anteriores da lista.
+    </p>
+
+    <h2>Proteção contra robôs</h2>
+    <p>
+      O formulário usa o Cloudflare Turnstile e passa por um serviço da Cloudflare, que processa o
+      teu endereço IP e dados técnicos do browser para travar abusos. O endereço IP não é guardado
+      por este site. Ver a <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">política de privacidade da Cloudflare</a>.
     </p>
 
     <h2>Revisão</h2>
@@ -63,7 +70,7 @@
 
     <h2>Remoção</h2>
     <p>
-      Se o teu número está na lista, <a href="https://github.com/lcmadeira/numeros-spam/issues/new?template=remover.yml" target="_blank" rel="noopener">pede a remoção</a>.
+      Se o teu número está na lista, <a href="reportar.html#modo=remover">pede a remoção</a>, sem precisares de conta.
       Depois de aprovado, o número sai do site e fica bloqueado para não voltar a ser adicionado
       (guardamos apenas uma impressão digital dele, não o número). Também podes pedir que a
       <em>issue</em> com o número seja apagada.

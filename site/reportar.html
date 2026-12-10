@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- O site tem tema escuro próprio: o Dark Reader não deve alterar as cores. -->
+  <meta name="darkreader-lock">
+  <title>Reportar um número · Números de spam e burla</title>
+  <link rel="icon" href="icone.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css?v=4">
+  <script src="tema.js?v=2"></script>
+</head>
+<body>
+  <header class="topo">
+    <div class="largura">
+      <svg class="logo" viewBox="0 0 48 48" aria-hidden="true">
+        <path d="M24 3 6 10v13c0 11 7.700 18.600 18 22 10.300-3.400 18-11 18-22V10z" fill="currentColor"/>
+        <path class="logo-fone" d="M17.500 15h4l2 5.500-2.700 2a15 15 0 0 0 6.700 6.700l2-2.700 5.500 2v4a2.500 2.500 0 0 1-2.700 2.500C23 34.200 13.800 25 13 17.700A2.500 2.500 0 0 1 15.500 15z"/>
+      </svg>
+      <div class="titulo">
+        <h1 id="titulo">Reportar um número</h1>
+        <p>Não precisas de conta. Os pedidos são revistos antes de publicados.</p>
+      </div>
+      <button id="tema" class="botao-tema" type="button">
+        <svg class="sol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.500"/><path d="M12 2v2.500M12 19.500V22M2 12h2.500M19.500 12H22M4.900 4.900l1.800 1.800M17.300 17.300l1.800 1.800M19.100 4.900l-1.800 1.800M6.700 17.300l-1.800 1.800"/></svg>
+        <svg class="lua" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="largura">
+    <div class="cartao texto">
+      <a class="voltar" href="./">← Voltar à lista</a>
+
+      <form id="formulario" class="formulario">
+        <fieldset class="modos">
+          <legend>O que queres fazer?</legend>
+          <label><input type="radio" name="modo" value="reportar" checked> Reportar um número</label>
+          <label><input type="radio" name="modo" value="remover"> Pedir a remoção</label>
+        </fieldset>
+
+        <label for="numero">Número de telefone</label>
+        <input id="numero" name="numero" type="tel" inputmode="tel" maxlength="30" placeholder="912 345 678 ou +44 …" autocomplete="off" required>
+
+        <div id="so-reportar">
+          <label for="tipo">Tipo de chamada</label>
+          <select id="tipo" name="tipo" required>
+            <option value="">Escolhe…</option>
+            <option value="spam">Spam / telemarketing</option>
+            <option value="burla">Burla / phishing</option>
+            <option value="silenciosa">Chamada silenciosa ou toque curto</option>
+            <option value="robo">Chamada automática (robô)</option>
+            <option value="outro">Outro</option>
+          </select>
+
+          <label for="data">Data da chamada <span class="nota">(opcional; vazio conta como hoje)</span></label>
+          <input id="data" name="data" type="date" min="2000-01-01">
+        </div>
+
+        <div id="turnstile"></div>
+        <button id="enviar" class="botao" type="submit">Enviar</button>
+        <div id="estado" role="status"></div>
+      </form>
+
+      <p class="nota">
+        O número enviado fica visível publicamente no GitHub enquanto é revisto.
+        <a href="privacidade.html" target="_blank" rel="noopener">Privacidade</a> ·
+        Tens conta GitHub? <a id="github" href="https://github.com/lcmadeira/numeros-spam/issues/new/choose" target="_blank" rel="noopener">Também podes usar o GitHub</a>.
+      </p>
+      <noscript><p>Este formulário precisa de JavaScript.</p></noscript>
+    </div>
+    <footer></footer>
+  </main>
+  <script src="reportar.js?v=1"></script>
+</body>
+</html>

@@ -1,4 +1,3 @@
-const REPO = "lcmadeira/numeros-spam";
 const VISIVEIS = 5; // linhas à vista com a lista recolhida (igual no style.css)
 const TIPOS = {
   spam: "spam / telemarketing",
@@ -60,11 +59,9 @@ function etiquetas(tipos) {
   return grupo;
 }
 
-function ligacaoIssue(formulario, numero) {
-  const url = new URL(`https://github.com/${REPO}/issues/new`);
-  url.searchParams.set("template", formulario);
-  if (numero) url.searchParams.set("numero", numero);
-  return url.href;
+// O número vai no "#" do endereço, que o browser não envia ao servidor.
+function ligacaoFormulario(numero) {
+  return `reportar.html#numero=${encodeURIComponent(numero)}`;
 }
 
 // Decide o que mostrar: número exato, correspondências parciais ou nada.
@@ -123,7 +120,7 @@ function mostrarResultado(numeros, texto) {
   } else {
     const p = elemento("p");
     const a = elemento("a", "Reportar este número");
-    a.href = ligacaoIssue("reportar.yml", r.e164);
+    a.href = ligacaoFormulario(r.e164);
     a.target = "_blank";
     a.rel = "noopener";
     p.append(a);
@@ -224,9 +221,6 @@ async function ler(ficheiro) {
 }
 
 async function iniciar() {
-  document.getElementById("reportar").href = ligacaoIssue("reportar.yml");
-  document.getElementById("remover").href = ligacaoIssue("remover.yml");
-
   const formulario = document.getElementById("pesquisa");
   const campo = document.getElementById("numero");
   try {
