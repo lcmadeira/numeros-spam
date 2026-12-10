@@ -1,0 +1,29 @@
+name: Avisar de pedido anónimo
+
+# O formulário anónimo cria issues com o token do dono, e o GitHub não avisa
+# ninguém das suas próprias ações. Este comentário do bot gera a notificação.
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  issues: write
+
+jobs:
+  avisar:
+    if: contains(github.event.issue.labels.*.name, 'anonimo')
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          if [ "$REMOCAO" = "true" ]; then
+            texto="pedido de remoção anónimo. Para aceitar, põe a etiqueta \`remover-aprovado\`"
+          else
+            texto="reporte anónimo. Para aceitar, põe a etiqueta \`aprovado\`"
+          fi
+          gh issue comment "$ISSUE_NUMBER" --body "@$DONO novo $texto; para recusar, fecha a issue."
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          DONO: ${{ github.repository_owner }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          REMOCAO: ${{ contains(github.event.issue.labels.*.name, 'remocao') }}

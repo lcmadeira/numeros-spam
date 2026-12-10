@@ -1,2 +1,5 @@
 site/data/
 __pycache__/
+.wrangler/
+.dev.vars
+node_modules/

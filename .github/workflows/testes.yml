@@ -17,3 +17,4 @@ jobs:
       - run: pip install -r requirements.txt
       - run: python -m unittest discover -s tests
       - run: shellcheck scripts/*.sh
+      - run: node --test worker/test/*.test.js

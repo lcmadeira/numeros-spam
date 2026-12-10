@@ -1,0 +1,17 @@
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "numeros-spam-api",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "vars": {
+    "REPO": "lcmadeira/numeros-spam",
+    "ORIGEM": "https://lcmadeira.github.io"
+  },
+  // No máximo 5 envios por minuto e por IP. O IP não é guardado.
+  "ratelimits": [
+    { "name": "LIMITE", "namespace_id": "7301", "simple": { "limit": 5, "period": 60 } }
+  ],
+  "observability": { "enabled": true }
+}
