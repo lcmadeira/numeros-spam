@@ -1,4 +1,3 @@
-const VISIVEIS = 5; // linhas à vista com a lista recolhida (igual no style.css)
 const TIPOS = {
   spam: "spam / telemarketing",
   burla: "burla / phishing",
@@ -35,6 +34,16 @@ function legivel(n) {
   return n.formatado || n.e164;
 }
 
+// Esconde os 3 últimos algarismos: na pesquisa parcial não se mostram números inteiros.
+function mascarar(n) {
+  let porEsconder = 3;
+  return [...legivel(n)]
+    .reverse()
+    .map((c) => (porEsconder > 0 && /\d/.test(c) && porEsconder-- ? "•" : c))
+    .reverse()
+    .join("");
+}
+
 function dataPt(iso) {
   return iso.split("-").reverse().join("-");
 }
@@ -59,9 +68,15 @@ function etiquetas(tipos) {
   return grupo;
 }
 
-// O número vai no "#" do endereço, que o browser não envia ao servidor.
-function ligacaoFormulario(numero) {
-  return `reportar.html#numero=${encodeURIComponent(numero)}`;
+// Ligação para o formulário, em separador novo. O número vai no "#" do endereço,
+// que o browser não envia ao servidor.
+function ligacaoFormulario(texto, numero, modo, classe) {
+  const ligacao = elemento("a", texto, classe);
+  const dados = new URLSearchParams(modo ? { modo, numero } : { numero });
+  ligacao.href = `reportar.html#${dados}`;
+  ligacao.target = "_blank";
+  ligacao.rel = "noopener";
+  return ligacao;
 }
 
 // Decide o que mostrar: número exato, correspondências parciais ou nada.
@@ -95,10 +110,14 @@ function mostrarResultado(numeros, texto) {
     const n = r.achado;
     const tipos = elemento("p");
     tipos.append(etiquetas(n.tipos));
+    const remover = elemento("p", "É o teu número? ", "nota");
+    remover.append(ligacaoFormulario("Pedir a remoção", n.e164, "remover"));
     alvo.append(
       elemento("strong", `⚠️ ${legivel(n)} foi reportado ${vezes(n.total)}`),
       tipos,
-      elemento("p", `${pais(n.pais)} · primeiro reporte ${dataPt(n.primeiro)}, último ${dataPt(n.ultimo)}.`),
+      elemento("p", `País: ${pais(n.pais)}`),
+      elemento("p", `Primeiro reporte: ${dataPt(n.primeiro)} · Último: ${dataPt(n.ultimo)}`),
+      remover,
     );
   } else if (r.tipo === "parcial") {
     const total = r.parciais.length;
@@ -106,28 +125,24 @@ function mostrarResultado(numeros, texto) {
     for (const n of r.parciais.slice(0, 20)) {
       const linha = elemento("div", undefined, "achado");
       linha.append(
-        elemento("span", `${bandeira(n.pais)} ${legivel(n)}`, "numero"),
+        elemento("span", `${bandeira(n.pais)} ${mascarar(n)}`, "numero"),
         etiquetas(n.tipos),
       );
       alvo.append(linha);
     }
-    if (total > 20) alvo.append(elemento("p", "Escreve mais algarismos para veres os restantes.", "nota"));
+    alvo.append(elemento("p", "Escreve o número completo para veres os detalhes.", "nota"));
   } else if (r.tipo === "incompleto") {
     alvo.append(
       elemento("strong", `Nenhum número na lista contém ${r.q}`),
       elemento("p", "Escreve o número completo para o poderes reportar."),
     );
   } else {
-    const p = elemento("p");
-    const a = elemento("a", "Reportar este número");
-    a.href = ligacaoFormulario(r.e164);
-    a.target = "_blank";
-    a.rel = "noopener";
-    p.append(a);
+    const convite = elemento("p");
+    convite.append(ligacaoFormulario("Registar este número", r.e164, null, "botao"));
     alvo.append(
-      elemento("strong", `${r.e164} não está na lista`),
-      elemento("p", "Isso não garante que seja seguro."),
-      p,
+      elemento("strong", `${r.e164} ainda não está registado`),
+      elemento("p", "Isso não garante que seja seguro. Recebeste uma chamada suspeita deste número?"),
+      convite,
     );
   }
 }
@@ -148,55 +163,6 @@ function barras(id, entradas) {
     linha.append(elemento("span", nome), fundo, elemento("span", String(n)));
     alvo.append(linha);
   }
-}
-
-function celula(rotulo, conteudo, classe) {
-  const td = elemento("td", undefined, classe);
-  td.dataset.rotulo = rotulo;
-  td.append(conteudo);
-  return td;
-}
-
-function mostrarUltimos(numeros) {
-  const corpo = document.getElementById("ultimos");
-  const recentes = [...numeros].sort((a, b) => b.ultimo.localeCompare(a.ultimo));
-  prepararExpandir(recentes.length);
-  if (!recentes.length) {
-    const vazia = elemento("td", "Ainda não há números na lista.");
-    vazia.colSpan = 4;
-    const linha = elemento("tr");
-    linha.append(vazia);
-    corpo.append(linha);
-  }
-  for (const n of recentes) {
-    const linha = elemento("tr");
-    linha.append(
-      celula("Número", legivel(n), "numero"),
-      celula("País", pais(n.pais)),
-      celula("Reportado como", etiquetas(n.tipos)),
-      celula("Último", dataPt(n.ultimo)),
-    );
-    corpo.append(linha);
-  }
-}
-
-function prepararExpandir(total) {
-  if (total <= VISIVEIS) return;
-  const tabela = document.getElementById("lista");
-  const botao = document.getElementById("expandir");
-  const atualizar = () => {
-    const recolhida = tabela.classList.contains("recolhida");
-    botao.textContent = recolhida ? `Mostrar todos (${total}) ▾` : "Mostrar menos ▴";
-    botao.setAttribute("aria-expanded", String(!recolhida));
-  };
-  botao.addEventListener("click", () => {
-    tabela.classList.toggle("recolhida");
-    atualizar();
-    // Ao recolher, não deixar a pessoa perdida a meio da página.
-    if (tabela.classList.contains("recolhida")) tabela.closest("section").scrollIntoView({ block: "nearest" });
-  });
-  botao.hidden = false;
-  atualizar();
 }
 
 function resumo(chave, valor, singular, plural) {
@@ -229,7 +195,6 @@ async function iniciar() {
       evento.preventDefault();
       mostrarResultado(numeros, campo.value);
     });
-    mostrarUltimos(numeros);
     mostrarEstatisticas(stats);
   } catch (erro) {
     console.error(erro);

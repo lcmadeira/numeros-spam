@@ -215,24 +215,6 @@ input {
 .ajuda ol { margin: .75rem 0; padding-left: 1.25rem; }
 .nota { color: var(--suave); font-size: .875rem; }
 
-/* Tabela */
-table { width: 100%; border-collapse: collapse; font-size: .925rem; }
-th {
-  text-align: left;
-  padding: 0 .5rem .5rem;
-  font-size: .72rem;
-  text-transform: uppercase;
-  letter-spacing: .08em;
-  color: var(--suave);
-}
-td { padding: .65rem .5rem; border-top: 1px solid var(--linha); vertical-align: middle; }
-th:first-child, td:first-child { padding-left: 0; }
-th:last-child, td:last-child { padding-right: 0; text-align: right; white-space: nowrap; }
-
-.recolhida tbody tr:nth-child(n+6) { display: none; }
-.expandir { width: 100%; margin-top: .75rem; }
-.expandir[hidden] { display: none; }
-
 /* Barras */
 .barra {
   display: grid;
@@ -277,7 +259,7 @@ footer { padding: 1rem 0 2.5rem; color: var(--suave); font-size: .875rem; }
 #estado:empty { display: none; }
 .caixa.sucesso { border-color: #16a34a; border-left-width: .4rem; }
 
-/* Telemóvel: cada linha da tabela vira um cartão */
+/* Telemóvel */
 @media (max-width: 600px) {
   .titulo h1 { font-size: 1.25rem; }
   .titulo p { font-size: .875rem; }
@@ -288,21 +270,6 @@ footer { padding: 1rem 0 2.5rem; color: var(--suave); font-size: .875rem; }
   .resumo dt { font-size: .75rem; line-height: 1.3; }
   .cartao { padding: 1rem; }
   .linha { flex-direction: column; }
-
-  thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  table, tbody, tr, td { display: block; }
-  tr { padding: .7rem .85rem; margin-bottom: .6rem; border: 1px solid var(--linha); border-radius: .6rem; }
-  td, td:first-child, td:last-child {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 1rem;
-    padding: .2rem 0;
-    border: 0;
-    text-align: right;
-  }
-  td[data-rotulo]::before { content: attr(data-rotulo); color: var(--suave); font-size: .8rem; text-align: left; }
-  td .etiquetas { justify-content: flex-end; }
 
   .barra { grid-template-columns: 1fr 2rem; gap: .2rem .75rem; margin-bottom: .75rem; }
   .barra > span:first-child { grid-column: 1 / -1; }
