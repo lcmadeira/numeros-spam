@@ -38,4 +38,3 @@ jobs:
           ETIQUETA: aprovado
           ISSUE_NUMBER: ${{ github.event.issue.number }}
           ISSUE_DATE: ${{ github.event.issue.created_at }}
-          ISSUE_BODY: ${{ github.event.issue.body }}
