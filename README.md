@@ -9,43 +9,128 @@ Lista aberta de números reportados por chamadas de spam, burla ou indesejadas.
 
 Um número na lista significa apenas que alguém o reportou. Os números podem ser falsificados.
 
-## Moderação (dono do repositório)
+## O que faz o site
 
-| Issue | Ação |
-|---|---|
-| Reporte teu | nada: é aprovado automaticamente |
-| Reporte bom de outra pessoa | pôr a etiqueta `aprovado` |
-| Reporte mau | pôr a etiqueta `rejeitado` e fechar (ou apagar a issue) |
-| Pedido de remoção aceite | pôr a etiqueta `remover-aprovado` |
+- **Verificar um número.** Com o número completo, mostra se está registado, o tipo, quantas vezes
+  foi reportado, o país e as datas. Se não estiver, convida a registá-lo.
+  Com parte de um número (3 algarismos ou mais), mostra as correspondências com os últimos 3
+  algarismos escondidos.
+- **Bloquear no telemóvel.** «Descarregar para bloquear» entrega um vCard com um único contacto,
+  «SPAM (lista)», que tem todos os números.
+- **Estatísticas** por tipo, país e mês. Tema claro/escuro.
 
-Os pedidos do formulário anónimo chegam com a etiqueta `anonimo` (nunca são aprovados
-sozinhos) e o bot menciona o dono para gerar a notificação.
+A página não mostra a lista de números, mas ela é pública: está no vCard, em CSV, em JSON e neste
+repositório.
 
-As Actions atualizam `data/`, publicam o site, respondem e fecham a issue.
-Só o dono do repositório consegue despoletá-las.
+## Como funciona
 
-## Worker do formulário anónimo (`worker/`)
-
-```sh
-cd worker
-npm test
-npx wrangler@4 login
-npm run deploy
-npx wrangler@4 secret put GITHUB_TOKEN       # token fine-grained: só este repo, Issues leitura/escrita
-npx wrangler@4 secret put TURNSTILE_SECRET   # chave secreta do widget Turnstile
+```
+formulário do site ──> Worker da Cloudflare ──> issue (etiqueta "anonimo") ──┐
+formulário do GitHub ─────────────────────────> issue (etiqueta "reporte") ──┤
+                                                                             v
+                          aprovação por etiqueta ──> Action altera data/ ──> publica no GitHub Pages
 ```
 
-O endereço do Worker e a chave pública do Turnstile ficam no topo de `site/reportar.js`.
-Quando o token do GitHub expirar, o formulário deixa de funcionar: criar outro e repetir o `secret put`.
+Não há base de dados: `data/numeros.json` é a fonte de verdade.
+
+## Moderação (dono do repositório)
+
+O dono é o único que consegue aprovar ou remover.
+
+| O que chega | O que fazer |
+|---|---|
+| Reporte teu, feito no formulário do GitHub | nada: é aprovado automaticamente |
+| Reporte de outra pessoa (GitHub ou anónimo) | `aprovado` para aceitar; fechar a issue para recusar |
+| Pedido de remoção | `remover-aprovado` para aceitar; fechar a issue para recusar |
+
+Um reporte teu feito no formulário **do site** conta como anónimo e espera por aprovação.
+
+Depois de aprovar, a Action atualiza `data/`, publica o site, responde e fecha a issue. Demora um a
+dois minutos. Se o reporte não puder ser aceite (número inválido ou bloqueado), a Action explica na
+issue e tira a etiqueta; corrige o texto e volta a pô-la.
+
+### Etiquetas
+
+| Etiqueta | Significado |
+|---|---|
+| `reporte` | reporte feito no formulário do GitHub |
+| `anonimo` | enviado pelo formulário do site |
+| `remocao` | pedido de remoção |
+| `aprovado` | **ação:** entra na lista |
+| `remover-aprovado` | **ação:** sai da lista e fica bloqueado |
+| `rejeitado` | só para organização; não despoleta nada |
+
+### Remoções
+
+Um número removido sai da lista e fica bloqueado, mesmo que não estivesse nela.
+`data/removidos.json` guarda só o SHA-256 de cada um. Para desbloquear, calcular o do número e
+apagar essa linha:
+
+```sh
+python3 -c 'import hashlib; print(hashlib.sha256(b"+351XXXXXXXXX").hexdigest())'
+```
+
+O número continua no texto da issue até ela ser apagada (*Delete issue*), e no histórico do Git se
+chegou a estar na lista. O texto das issues não é escrito no registo das Actions.
+
+## Ficheiros
+
+| Caminho | Para quê |
+|---|---|
+| `site/index.html`, `app.js` | página principal: pesquisa e estatísticas |
+| `site/reportar.html`, `reportar.js` | formulário anónimo; no topo do `.js` estão o endereço do Worker e a chave pública do Turnstile |
+| `site/privacidade.html` | privacidade |
+| `site/style.css`, `tema.js` | aspeto e tema. Ao alterar CSS ou JS, subir o `?v=` no HTML para evitar cache antiga |
+| `site/partilha.png` | imagem mostrada ao partilhar o link; fonte em `design/partilha.svg` |
+| `data/numeros.json`, `removidos.json` | dados; alterados pelas Actions |
+| `scripts/numeros.py` | ler issues, validar números, somar reportes, remover |
+| `scripts/aplicar.py`, `aplicar-issue.sh` | usados pelas Actions para aplicar uma issue aprovada |
+| `scripts/build.py` | gera `site/data/` (JSON, CSV, vCard, estatísticas), que não vai para o Git |
+| `worker/` | Worker da Cloudflare que recebe o formulário anónimo |
+
+| Action | Quando corre |
+|---|---|
+| `aprovar.yml` | etiqueta `aprovado`, ou reporte aberto pelo dono |
+| `remover.yml` | etiqueta `remover-aprovado` |
+| `notificar.yml` | issue `anonimo` nova: menciona o dono, para gerar a notificação |
+| `pages.yml` | push para `main` ou depois de uma aprovação: testa, gera e publica |
+| `testes.yml` | pull requests |
 
 ## Desenvolvimento
+
+As Actions fazem commits na `main`: fazer `git pull` antes de editar. Um push para a `main` publica o site.
 
 ```sh
 python3 -m venv .venv && . .venv/bin/activate
 pip install -r requirements.txt
 python -m unittest discover -s tests
+node --test worker/test/*.test.js
 python scripts/build.py && python -m http.server -d site
 ```
 
-`data/numeros.json` é a fonte de verdade; `site/data/` é gerado e não vai para o Git.
-`data/removidos.json` guarda o SHA-256 dos números removidos.
+## Worker do formulário anónimo
+
+Publicado em `https://numeros-spam-api.luiscarlosmadeira.workers.dev/`. Só aceita pedidos vindos do
+site, confirma o Turnstile, limita a 5 envios por minuto e por IP, e não aceita texto livre.
+Nunca usa a etiqueta `reporte`: como a issue é criada com o token do dono, seria aprovada sozinha.
+
+```sh
+cd worker
+npm test
+npx wrangler@4 login
+npm run deploy                               # após alterar o Worker; as Actions não o publicam
+npx wrangler@4 secret put GITHUB_TOKEN       # token fine-grained: só este repo, Issues leitura/escrita
+npx wrangler@4 secret put TURNSTILE_SECRET   # chave secreta do widget Turnstile
+```
+
+Para testar em local, usar `npx wrangler@4 dev` com um ficheiro `.dev.vars` e as
+[chaves de teste do Turnstile](https://developers.cloudflare.com/turnstile/troubleshooting/testing/).
+
+## Problemas
+
+| Sintoma | Causa provável e solução |
+|---|---|
+| Formulário anónimo diz «Não foi possível registar o pedido» | token do GitHub expirado: criar outro e repetir `secret put GITHUB_TOKEN` |
+| Formulário diz «ainda não está disponível» | falta um dos segredos no Worker |
+| Aprovado mas não aparece no site | ver a execução de «Publicar site»; relançar com `gh workflow run pages.yml` |
+| Alteração ao site não se vê | cache do browser: Ctrl+Shift+R |
