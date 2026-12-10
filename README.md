@@ -12,7 +12,8 @@ Um número na lista significa apenas que alguém o reportou. Os números podem s
 
 | Issue | Ação |
 |---|---|
-| Reporte bom | pôr a etiqueta `aprovado` |
+| Reporte teu | nada: é aprovado automaticamente |
+| Reporte bom de outra pessoa | pôr a etiqueta `aprovado` |
 | Reporte mau | pôr a etiqueta `rejeitado` e fechar (ou apagar a issue) |
 | Pedido de remoção aceite | pôr a etiqueta `remover-aprovado` |
 
