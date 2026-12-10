@@ -66,6 +66,8 @@ function mostrarResultado(numeros, texto) {
     const p = elemento("p");
     const a = elemento("a", "Reportar este número");
     a.href = ligacaoIssue("reportar.yml", e164);
+    a.target = "_blank";
+    a.rel = "noopener";
     p.append(a);
     alvo.append(
       elemento("strong", `${e164} não está na lista`),
