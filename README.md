@@ -106,6 +106,12 @@ chegou a estar na lista. O texto das issues não é escrito no registo das Actio
 - O portfólio tem um cartão deste projeto com uma captura da página principal: se o topo da página
   mudar muito, refazer a captura (instruções em `docs/manutencao.md` desse repositório).
 
+## Segurança
+
+Cada página tem uma `Content-Security-Policy` numa meta tag: um recurso externo novo (script, API,
+`iframe`) tem de ser acrescentado lá, senão o browser bloqueia-o. Não há scripts nem `style="…"`
+dentro do HTML. As GitHub Actions estão fixadas por SHA e o Dependabot propõe as atualizações.
+
 ## Licença
 
 O código é MIT (`LICENSE`). A lista de números (`data/`, e o que o site gera a partir dela) é
