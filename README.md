@@ -106,6 +106,11 @@ chegou a estar na lista. O texto das issues não é escrito no registo das Actio
 - O portfólio tem um cartão deste projeto com uma captura da página principal: se o topo da página
   mudar muito, refazer a captura (instruções em `docs/manutencao.md` desse repositório).
 
+## Licença
+
+O código é MIT (`LICENSE`). A lista de números (`data/`, e o que o site gera a partir dela) é
+CC0 1.0, domínio público (`data/LICENSE`).
+
 ## Desenvolvimento
 
 As Actions fazem commits na `main`: fazer `git pull` antes de editar. Um push para a `main` publica o site.
