@@ -96,6 +96,16 @@ chegou a estar na lista. O texto das issues não é escrito no registo das Actio
 | `pages.yml` | push para `main` ou depois de uma aprovação: testa, gera e publica |
 | `testes.yml` | pull requests |
 
+## Pesquisa, estatísticas e portfólio
+
+- O sitemap e o `robots.txt` do domínio vivem no repositório
+  [`lcmadeira.github.io`](https://github.com/lcmadeira/lcmadeira.github.io): este projeto não tem os seus.
+  Uma página nova para indexar tem de ser acrescentada lá.
+- `index.html` e `privacidade.html` têm `canonical` e o Cloudflare Web Analytics (sem cookies); as
+  visitas aparecem no painel de `lcmadeira.github.io`, no caminho `/numeros-spam/`.
+- O portfólio tem um cartão deste projeto com uma captura da página principal: se o topo da página
+  mudar muito, refazer a captura (instruções em `docs/manutencao.md` desse repositório).
+
 ## Desenvolvimento
 
 As Actions fazem commits na `main`: fazer `git pull` antes de editar. Um push para a `main` publica o site.
