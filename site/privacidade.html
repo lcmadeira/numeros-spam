@@ -6,6 +6,7 @@
   <!-- O site tem tema escuro próprio: o Dark Reader não deve alterar as cores. -->
   <meta name="darkreader-lock">
   <title>Privacidade · Números de spam e burla</title>
+  <link rel="canonical" href="https://lcmadeira.github.io/numeros-spam/privacidade.html">
   <link rel="icon" href="icone.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css?v=4">
   <script src="tema.js?v=2"></script>
@@ -81,9 +82,14 @@
       <em>issue</em> com o número seja apagada.
     </p>
 
-    <h2>Cookies</h2>
+    <h2>Estatísticas e cookies</h2>
     <p>
-      O site não usa cookies nem ferramentas de análise. Se escolheres o tema claro ou escuro, a
+      O site não usa cookies. Para contar visitas, a página principal e esta usam o Cloudflare Web
+      Analytics, que recolhe dados agregados (página, país, origem e tipo de dispositivo), sem cookies.
+      Os números que pesquisas não são enviados. O formulário de reporte não tem estatísticas.
+    </p>
+    <p>
+      Se escolheres o tema claro ou escuro, a
       preferência fica guardada só no teu browser (<em>localStorage</em>) e não é enviada para lado nenhum.
       O alojamento é do GitHub Pages.
     </p>
@@ -93,5 +99,7 @@
     </article>
     <footer></footer>
   </main>
+  <!-- Estatísticas sem cookies. Não pôr em reportar.html: o URL dessa página leva o número. -->
+  <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "feb824df5867472daf1f4d33da525597"}'></script>
 </body>
 </html>
