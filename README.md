@@ -18,6 +18,8 @@ Um número na lista significa apenas que alguém o reportou. Os números podem s
 - **Bloquear no telemóvel.** «Descarregar para bloquear» entrega um vCard com um único contacto,
   «SPAM (lista)», que tem todos os números.
 - **Estatísticas** por tipo, país e mês. Tema claro/escuro.
+- **Como reconhecer uma chamada de burla** e o que fazer: texto fixo no `index.html`, que também dá
+  aos motores de pesquisa algo para ler (o resto da página é preenchido por JavaScript).
 
 A página não mostra a lista de números, mas ela é pública: está no vCard, em CSV, em JSON e neste
 repositório.
@@ -80,13 +82,15 @@ chegou a estar na lista. O texto das issues não é escrito no registo das Actio
 | `site/index.html`, `app.js` | página principal: pesquisa e estatísticas |
 | `site/reportar.html`, `reportar.js` | formulário anónimo; no topo do `.js` estão o endereço do Worker e a chave pública do Turnstile |
 | `site/privacidade.html` | privacidade. As estatísticas (Cloudflare Web Analytics) estão só aqui e no `index.html`: o URL do `reportar.html` leva o número |
-| `site/style.css`, `tema.js` | aspeto e tema. Ao alterar CSS ou JS, subir o `?v=` no HTML para evitar cache antiga |
+| `site/style.css`, `tema.js` | aspeto e tema. Ao alterar CSS ou JS, subir o `?v=` em **todos** os HTML que o incluem, para evitar cache antiga |
 | `site/partilha.png` | imagem mostrada ao partilhar o link; fonte em `design/partilha.svg` |
 | `data/numeros.json`, `removidos.json` | dados; alterados pelas Actions |
 | `scripts/numeros.py` | ler issues, validar números, somar reportes, remover |
 | `scripts/aplicar.py`, `aplicar-issue.sh` | usados pelas Actions para aplicar uma issue aprovada |
 | `scripts/build.py` | gera `site/data/` (JSON, CSV, vCard, estatísticas), que não vai para o Git |
 | `worker/` | Worker da Cloudflare que recebe o formulário anónimo |
+| `.github/dependabot.yml` | atualizações semanais das GitHub Actions |
+| `LICENSE`, `data/LICENSE` | licenças do código e da lista |
 
 | Action | Quando corre |
 |---|---|
@@ -110,7 +114,19 @@ chegou a estar na lista. O texto das issues não é escrito no registo das Actio
 
 Cada página tem uma `Content-Security-Policy` numa meta tag: um recurso externo novo (script, API,
 `iframe`) tem de ser acrescentado lá, senão o browser bloqueia-o. Não há scripts nem `style="…"`
-dentro do HTML. As GitHub Actions estão fixadas por SHA e o Dependabot propõe as atualizações.
+dentro do HTML.
+
+| Página | O que pode carregar além do próprio site |
+|---|---|
+| `index.html`, `privacidade.html` | Cloudflare Web Analytics |
+| `reportar.html` | Cloudflare Turnstile e o Worker do formulário |
+
+As GitHub Actions estão fixadas por SHA e o Dependabot propõe as atualizações. A regra «Proteger
+main» (*Settings → Rules*) impede apagar o ramo e o push forçado; não exige pull request, porque as
+Actions fazem push direto dos dados.
+
+Depois de mexer na CSP, abrir as três páginas publicadas com a consola do browser aberta e confirmar
+que o widget do Turnstile aparece no formulário.
 
 ## Licença
 
@@ -119,7 +135,8 @@ CC0 1.0, domínio público (`data/LICENSE`).
 
 ## Desenvolvimento
 
-As Actions fazem commits na `main`: fazer `git pull` antes de editar. Um push para a `main` publica o site.
+As Actions fazem commits na `main`: fazer `git pull` antes de editar. Alterações ao código vão por
+ramo e pull request (corre `testes.yml`, que inclui o `shellcheck`); o merge na `main` publica o site.
 
 ```sh
 python3 -m venv .venv && . .venv/bin/activate
@@ -134,6 +151,9 @@ python scripts/build.py && python -m http.server -d site
 Publicado em `https://numeros-spam-api.luiscarlosmadeira.workers.dev/`. Só aceita pedidos vindos do
 site, confirma o Turnstile, limita a 5 envios por minuto e por IP, e não aceita texto livre.
 Nunca usa a etiqueta `reporte`: como a issue é criada com o token do dono, seria aprovada sozinha.
+
+O token do GitHub foi criado **sem data de expiração**. Só dá acesso às issues deste repositório; se
+houver suspeita de fuga, apagá-lo no GitHub, criar outro e repetir o `secret put GITHUB_TOKEN`.
 
 ```sh
 cd worker
@@ -151,7 +171,7 @@ Para testar em local, usar `npx wrangler@4 dev` com um ficheiro `.dev.vars` e as
 
 | Sintoma | Causa provável e solução |
 |---|---|
-| Formulário anónimo diz «Não foi possível registar o pedido» | token do GitHub expirado: criar outro e repetir `secret put GITHUB_TOKEN` |
+| Formulário anónimo diz «Não foi possível registar o pedido» | token do GitHub apagado ou inválido: criar outro e repetir `secret put GITHUB_TOKEN` |
 | Formulário diz «ainda não está disponível» | falta um dos segredos no Worker |
 | Aprovado mas não aparece no site | ver a execução de «Publicar site»; relançar com `gh workflow run pages.yml` |
 | Alteração ao site não se vê | cache do browser: Ctrl+Shift+R |
