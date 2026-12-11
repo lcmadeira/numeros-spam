@@ -79,7 +79,7 @@ chegou a estar na lista. O texto das issues não é escrito no registo das Actio
 |---|---|
 | `site/index.html`, `app.js` | página principal: pesquisa e estatísticas |
 | `site/reportar.html`, `reportar.js` | formulário anónimo; no topo do `.js` estão o endereço do Worker e a chave pública do Turnstile |
-| `site/privacidade.html` | privacidade |
+| `site/privacidade.html` | privacidade. As estatísticas (Cloudflare Web Analytics) estão só aqui e no `index.html`: o URL do `reportar.html` leva o número |
 | `site/style.css`, `tema.js` | aspeto e tema. Ao alterar CSS ou JS, subir o `?v=` no HTML para evitar cache antiga |
 | `site/partilha.png` | imagem mostrada ao partilhar o link; fonte em `design/partilha.svg` |
 | `data/numeros.json`, `removidos.json` | dados; alterados pelas Actions |
