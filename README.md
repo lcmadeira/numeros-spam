@@ -24,6 +24,27 @@ Um número na lista significa apenas que alguém o reportou. Os números podem s
 A página não mostra a lista de números, mas ela é pública: está no vCard, em CSV, em JSON e neste
 repositório.
 
+## Usar a lista noutra aplicação
+
+A lista é CC0: pode ser usada sem pedir autorização. O ficheiro para aplicações é
+<https://lcmadeira.github.io/numeros-spam/data/numeros.json>, uma lista de objetos:
+
+| Campo | Conteúdo |
+|---|---|
+| `e164` | número em formato internacional (`+351…`) |
+| `formatado` | o mesmo número, com espaços, para mostrar |
+| `pais` | código do país (`PT`, `FR`, …) |
+| `total` | quantas vezes foi reportado |
+| `tipos` | contagem por tipo: `spam`, `burla`, `silenciosa`, `robo`, `outro` |
+| `primeiro`, `ultimo` | datas do primeiro e do último reporte (`AAAA-MM-DD`) |
+
+- Basta descarregar uma vez por dia. Substituir a lista toda de cada vez, para que um número
+  removido também desapareça.
+- Mostrar um aviso em vez de bloquear: os números podem ser falsificados.
+- Para um botão «Denunciar», abrir o formulário com o número no `#` (o `+` escreve-se `%2B`):
+  `https://lcmadeira.github.io/numeros-spam/reportar.html#numero=%2B351912345678`.
+  É a pessoa que escolhe o tipo e envia; o Worker só aceita pedidos vindos do site.
+
 ## Como funciona
 
 ```
