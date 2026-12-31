@@ -45,6 +45,15 @@ A lista é CC0: pode ser usada sem pedir autorização. O ficheiro para aplicaç
   `https://lcmadeira.github.io/numeros-spam/reportar.html#numero=%2B351912345678`.
   É a pessoa que escolhe o tipo e envia; o Worker só aceita pedidos vindos do site.
 
+Há também um CSV, <https://lcmadeira.github.io/numeros-spam/data/spam.csv>, com as colunas
+`numero`, `pais`, `total`, uma contagem por tipo (`spam`, `burla`, `silenciosa`, `robo`, `outro`),
+`primeiro` e `ultimo`.
+
+No [CallShield](https://github.com/SysAdminDoc/CallShield) (Android), o endereço do CSV pode ser
+acrescentado como lista externa (*external blocklist*). Assim os números ficam **bloqueados**, em vez
+de só assinalados. A compatibilidade foi vista no código da aplicação, não testada num telemóvel.
+As denúncias feitas no CallShield não chegam a esta lista.
+
 ## Como funciona
 
 ```
