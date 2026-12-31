@@ -23,8 +23,9 @@ function aplicarModo() {
 // O número vem no "#" do endereço, que o browser não envia ao servidor.
 function lerEndereco() {
   const dados = new URLSearchParams(location.hash.slice(1));
-  if (dados.get("modo") === "remover") formulario.elements.modo.value = "remover";
-  if (dados.get("numero")) formulario.elements.numero.value = dados.get("numero");
+  formulario.elements.modo.value = dados.get("modo") === "remover" ? "remover" : "reportar";
+  // Um "+" por codificar chega como espaço: quem liga de outra aplicação pode esquecer o %2B.
+  if (dados.get("numero")) formulario.elements.numero.value = dados.get("numero").replace(/^ /, "+");
 }
 
 window.iniciarTurnstile = () => {
@@ -73,6 +74,11 @@ aplicarModo();
 formulario.elements.data.max = new Date().toLocaleDateString("sv-SE"); // AAAA-MM-DD local
 formulario.addEventListener("change", aplicarModo);
 formulario.addEventListener("submit", enviar);
+// Com a página já aberta, mudar só o "#" não a recarrega.
+window.addEventListener("hashchange", () => {
+  lerEndereco();
+  aplicarModo();
+});
 
 const script = document.createElement("script");
 script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=iniciarTurnstile";
